@@ -41,17 +41,17 @@
         }
     </script>
     <style>
-        /* Animación de encendido y apagado lento para "Powered by ITCPO" */
+        /* Animación de encendido y apagado lento para "Powered by ITCPO" en color naranja */
         @keyframes slowPulseGlow {
             0%, 100% {
                 opacity: 1;
-                text-shadow: 0 0 12px rgba(56, 189, 248, 0.9), 0 0 24px rgba(56, 189, 248, 0.5);
-                color: #38bdf8;
+                text-shadow: 0 0 12px rgba(249, 115, 22, 0.95), 0 0 24px rgba(234, 88, 12, 0.6);
+                color: #f97316;
             }
             50% {
                 opacity: 0.25;
                 text-shadow: none;
-                color: #64748b;
+                color: #9a3412;
             }
         }
 
@@ -109,8 +109,54 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
             <!-- Branding CyberNews & ITCPO -->
             <div class="flex items-center gap-3 text-center sm:text-left">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-sky-500/40 flex items-center justify-center shadow-lg shadow-sky-500/10">
-                    <i class="fa-solid fa-shield-virus text-sky-400 text-xl"></i>
+                <!-- Logo ITCPO Circular Cromado y Naranja (tamaño ideal compacto) -->
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-orange-500/25 ring-1 ring-orange-400/50 overflow-hidden bg-slate-900">
+                    <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo ITCPO">
+                        <defs>
+                            <linearGradient id="chromeOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="22%" stop-color="#cbd5e1"/>
+                                <stop offset="48%" stop-color="#475569"/>
+                                <stop offset="72%" stop-color="#f8fafc"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="chromeInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#e2e8f0"/>
+                                <stop offset="40%" stop-color="#334155"/>
+                                <stop offset="75%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <radialGradient id="orangeCore" cx="50%" cy="38%" r="62%">
+                                <stop offset="0%" stop-color="#fb923c"/>
+                                <stop offset="55%" stop-color="#ea580c"/>
+                                <stop offset="100%" stop-color="#9a3412"/>
+                            </radialGradient>
+                            <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+                                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+                            </linearGradient>
+                            <linearGradient id="textMetallic" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="55%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#cbd5e1"/>
+                            </linearGradient>
+                            <filter id="textShadow" x="-10%" y="-10%" width="120%" height="125%">
+                                <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#431407" flood-opacity="0.75"/>
+                            </filter>
+                        </defs>
+                        <!-- Aro metálico exterior -->
+                        <circle cx="100" cy="100" r="97" fill="url(#chromeOuter)" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="100" cy="100" r="84" fill="url(#chromeInner)"/>
+                        <circle cx="100" cy="100" r="76" fill="url(#chromeOuter)"/>
+                        <!-- Esfera central naranja brillante -->
+                        <circle cx="100" cy="100" r="69" fill="url(#orangeCore)" stroke="#7c2d12" stroke-width="2.5"/>
+                        <!-- Reflejo superior tipo cristal -->
+                        <ellipse cx="100" cy="64" rx="52" ry="28" fill="url(#glassGloss)"/>
+                        <!-- Destello inferior derecho -->
+                        <circle cx="143" cy="143" r="5" fill="#fff7ed" opacity="0.75"/>
+                        <!-- Siglas ITCPO -->
+                        <text x="100" y="114" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="37" letter-spacing="1.5" fill="url(#textMetallic)" stroke="#64748b" stroke-width="0.7" filter="url(#textShadow)">ITCPO</text>
+                    </svg>
                 </div>
                 <div>
                     <div class="flex items-center justify-center sm:justify-start gap-2">
@@ -127,8 +173,8 @@
                 </div>
             </div>
 
-            <!-- Indicadores Rápidos / Controles de Actualización -->
-            <div class="flex flex-wrap items-center justify-center gap-3">
+            <!-- Indicadores Rápidos / Controles de Actualización y Ayuda -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
                     <i class="fa-solid fa-satellite-dish text-sky-400"></i>
                     <span class="text-slate-400">Fuentes OSINT:</span>
@@ -137,6 +183,10 @@
                 <button id="refreshFeedBtn" class="bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 active:scale-95">
                     <i class="fa-solid fa-rotate" id="refreshIcon"></i>
                     <span id="syncBtnLabel">Sincronizar (12d)</span>
+                </button>
+                <button id="helpBtn" onclick="openHelpModal()" class="bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 active:scale-95" title="Guía de uso y generalidades de CyberNews">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Ayuda</span>
                 </button>
             </div>
         </div>
@@ -360,6 +410,90 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Ayuda: Generalidades, Uso Práctico y Derechos de Autor -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl relative">
+            <!-- Encabezado del Modal de Ayuda -->
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/40 flex items-center justify-center text-orange-400">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Centro de Ayuda — CyberNews</h3>
+                        <p class="text-xs font-mono text-orange-400">Powered by ITCPO • Guía Operativa</p>
+                    </div>
+                </div>
+                <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Contenido Scrolleable -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <!-- Generalidades -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved"></i> 1. Generalidades de la Aplicación
+                    </h4>
+                    <p>
+                        <strong>CyberNews</strong> es una plataforma de inteligencia de amenazas cibernéticas (CTI / OSINT) diseñada para monitorear, consolidar y visualizar en tiempo real los incidentes de seguridad informática más relevantes ocurridos a nivel mundial en una ventana dinámica de los últimos <strong>12 días</strong>.
+                    </p>
+                    <p class="mt-2">
+                        La información se extrae y correlaciona desde portales especializados, blogs de investigación y equipos nacionales de respuesta a incidentes (<em>CISA, BleepingComputer, The Hacker News, Krebs on Security, SecurityWeek, Dark Reading, Recorded Future, CERTs internacionales</em>), clasificándola automáticamente según su nivel de riesgo mediante código de colores:
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-[11px] font-semibold">
+                        <span class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 text-center">🔴 Crítico (Ransomware / 0-Day)</span>
+                        <span class="px-2.5 py-1.5 rounded-lg bg-orange-500/15 text-orange-400 border border-orange-500/30 text-center">🟠 Alto (Brechas / APT)</span>
+                        <span class="px-2.5 py-1.5 rounded-lg bg-yellow-500/15 text-yellow-300 border border-yellow-500/30 text-center">🟡 Moderado (DDoS / Phishing)</span>
+                        <span class="px-2.5 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 text-center">🔵 Bajo (Parches / Escaneos)</span>
+                    </div>
+                </div>
+
+                <!-- Uso Práctico -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-orange-400 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> 2. Uso Práctico del Dashboard
+                    </h4>
+                    <ul class="space-y-2.5">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-rotate"></i></span>
+                            <span><strong>Sincronización en Vivo:</strong> Presiona el botón <em>Sincronizar</em> en la barra superior para ejecutar búsquedas en la web y feeds OSINT, incorporando los reportes más recientes de los últimos 12 días.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-earth-americas"></i></span>
+                            <span><strong>Mapa Global Interactivo:</strong> Pasa el cursor sobre cualquier país iluminado o punto pulsante para previsualizar sus últimos 3 ataques recientes; haz clic sobre un país para aislar sus alertas o usa los controles <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[10px]">+</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[10px]">-</kbd> para hacer zoom.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-ranking-star"></i></span>
+                            <span><strong>Incidentes Agrupados por País:</strong> En el panel derecho puedes expandir cualquier nación para revisar el detalle de sus últimos 3 incidentes reportados y acceder directamente a su ficha técnica.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-filter"></i></span>
+                            <span><strong>Filtros y Análisis de IoC:</strong> Segmenta por palabra clave, código CVE, severidad, vector de ataque o país. Haz clic en <em>Analizar IoC</em> dentro de cualquier boletín para inspeccionar indicadores de compromiso y visitar la fuente original.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Derechos de Autor -->
+                <div class="bg-gradient-to-r from-orange-500/10 via-slate-950 to-sky-500/10 border border-orange-500/30 rounded-xl p-4 text-center">
+                    <p class="text-[11px] uppercase tracking-widest text-slate-400 mb-1">Propiedad Intelectual & Derechos Reservados</p>
+                    <p class="text-sm sm:text-base font-extrabold text-white tracking-wide">
+                        &copy; Carlos Alfredo Castillo Flores - 2026 - ITCPO
+                    </p>
+                    <p class="text-xs text-orange-400 font-mono mt-0.5">Powered by ITCPO</p>
+                </div>
+            </div>
+
+            <!-- Pie del Modal -->
+            <div class="p-4 border-t border-slate-800 flex justify-end">
+                <button onclick="closeHelpModal()" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl transition">
+                    Entendido
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1491,9 +1625,18 @@
                 executeLiveThreatSync();
             });
 
-            // Cerrar modal con tecla Escape
+            // Cerrar modales con tecla Escape o clic fuera del contenedor
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") closeModal();
+                if (e.key === "Escape") {
+                    closeModal();
+                    closeHelpModal();
+                }
+            });
+            document.getElementById("detailModal").addEventListener("click", (e) => {
+                if (e.target.id === "detailModal") closeModal();
+            });
+            document.getElementById("helpModal").addEventListener("click", (e) => {
+                if (e.target.id === "helpModal") closeHelpModal();
             });
         }
 
@@ -2019,6 +2162,14 @@
 
         function closeModal() {
             document.getElementById("detailModal").classList.add("hidden");
+        }
+
+        function openHelpModal() {
+            document.getElementById("helpModal").classList.remove("hidden");
+        }
+
+        function closeHelpModal() {
+            document.getElementById("helpModal").classList.add("hidden");
         }
     </script>
 </body>
