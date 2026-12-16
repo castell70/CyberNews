@@ -182,7 +182,7 @@
                 </div>
                 <button id="refreshFeedBtn" class="bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 active:scale-95">
                     <i class="fa-solid fa-rotate" id="refreshIcon"></i>
-                    <span id="syncBtnLabel">Sincronizar (12d)</span>
+                    <span id="syncBtnLabel">Sincronizar (30d)</span>
                 </button>
                 <button id="helpBtn" onclick="openHelpModal()" class="bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 active:scale-95" title="Guía de uso y generalidades de CyberNews">
                     <i class="fa-solid fa-circle-question"></i>
@@ -317,6 +317,37 @@
             </div>
         </section>
 
+        <!-- Módulo de Análisis de Tendencias & Correlación de Objetivos Comunes -->
+        <section class="bg-cyber-card border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-orange-400"></i> Análisis de Tendencias & Correlación de Objetivos Comunes
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Detección automática de sectores críticos bajo ataque coordinado, patrones de vectores y clústeres de amenazas relacionadas (ventana 30 días)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="trendWindowBadge" class="px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-300 border border-orange-500/30 text-[11px] font-mono">
+                        Ventana Histórica: 30 días
+                    </span>
+                    <button id="deepTrendBtn" onclick="runDeepTrendCorrelation()" class="bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/40 rounded-xl px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-wand-magic-sparkles" id="deepTrendIcon"></i>
+                        <span>Recalcular Correlación</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resumen Ejecutivo de Tendencia Global -->
+            <div id="trendNarrativeBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 mb-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <!-- Se genera dinámicamente -->
+            </div>
+
+            <!-- Grid de Clústeres de Objetivos Comunes y Vectores Relacionados -->
+            <div id="trendClustersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Se genera dinámicamente -->
+            </div>
+        </section>
+
         <!-- Grid Principal: Mapa Mundial + Panel de Inteligencia por País -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
@@ -440,7 +471,7 @@
                         <i class="fa-solid fa-shield-halved"></i> 1. Generalidades de la Aplicación
                     </h4>
                     <p>
-                        <strong>CyberNews</strong> es una plataforma de inteligencia de amenazas cibernéticas (CTI / OSINT) diseñada para monitorear, consolidar y visualizar en tiempo real los incidentes de seguridad informática más relevantes ocurridos a nivel mundial en una ventana dinámica de los últimos <strong>12 días</strong>.
+                        <strong>CyberNews</strong> es una plataforma de inteligencia de amenazas cibernéticas (CTI / OSINT) diseñada para monitorear, consolidar y visualizar en tiempo real los incidentes de seguridad informática más relevantes ocurridos a nivel mundial en una ventana dinámica de los últimos <strong>30 días</strong>.
                     </p>
                     <p class="mt-2">
                         La información se extrae y correlaciona desde portales especializados, blogs de investigación y equipos nacionales de respuesta a incidentes (<em>CISA, BleepingComputer, The Hacker News, Krebs on Security, SecurityWeek, Dark Reading, Recorded Future, CERTs internacionales</em>), clasificándola automáticamente según su nivel de riesgo mediante código de colores:
@@ -461,7 +492,11 @@
                     <ul class="space-y-2.5">
                         <li class="flex items-start gap-2.5">
                             <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-rotate"></i></span>
-                            <span><strong>Sincronización en Vivo:</strong> Presiona el botón <em>Sincronizar</em> en la barra superior para ejecutar búsquedas en la web y feeds OSINT, incorporando los reportes más recientes de los últimos 12 días.</span>
+                            <span><strong>Sincronización en Vivo (30 días):</strong> Presiona el botón <em>Sincronizar</em> en la barra superior para ejecutar búsquedas en la web y feeds OSINT, incorporando los reportes más recientes de los últimos 30 días.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-orange-400 font-bold mt-0.5"><i class="fa-solid fa-diagram-project"></i></span>
+                            <span><strong>Análisis de Tendencias y Objetivos Comunes:</strong> Revisa los clústeres de sectores afectados (Salud, Financiero, Telecomunicaciones, Energía, Cloud/Software, Gobierno) y haz clic en cualquier tarjeta de tendencia para filtrar al instante los ataques vinculados entre sí.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <span class="text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-earth-americas"></i></span>
@@ -514,8 +549,9 @@
     <script>
         /**
          * Fecha base de sincronización: permite calcular dinámicamente una ventana
-         * de inteligencia reciente de hasta 12 días atrás desde el momento de sincronización.
+         * histórica de inteligencia de hasta 30 días atrás desde el momento de sincronización.
          */
+        const HISTORY_WINDOW_DAYS = 30;
         let lastSyncTimestamp = new Date();
         let isSyncing = false;
 
@@ -528,7 +564,7 @@
             return daysAgo === 1 ? `Hace 1 día (${dateStr})` : `Hace ${daysAgo} días (${dateStr})`;
         }
 
-        // Catálogo maestro de países soportados para geolocalizar automáticamente nuevos incidentes buscados en la web
+        // Catálogo maestro ampliado a 40 países soportados para geolocalizar automáticamente nuevos incidentes buscados en la web
         const COUNTRY_GEO_INDEX = [
             { country: "Estados Unidos", countryEn: "United States", isoNumeric: "840", flag: "🇺🇸", coords: [-98.5795, 39.8283], aliases: ["usa", "u.s.", "united states", "estados unidos", "ee.uu.", "america", "fbi", "cisa", "nsa"] },
             { country: "Alemania", countryEn: "Germany", isoNumeric: "276", flag: "🇩🇪", coords: [10.4515, 51.1657], aliases: ["germany", "alemania", "german", "bsi", "berlin", "munich"] },
@@ -560,12 +596,23 @@
             { country: "China", countryEn: "China", isoNumeric: "156", flag: "🇨🇳", coords: [104.1954, 35.8617], aliases: ["china", "chinese", "beijing", "shanghai"] },
             { country: "Israel", countryEn: "Israel", isoNumeric: "376", flag: "🇮🇱", coords: [34.8516, 31.0461], aliases: ["israel", "israeli", "tel aviv"] },
             { country: "Irán", countryEn: "Iran", isoNumeric: "364", flag: "🇮🇷", coords: [53.6880, 32.4279], aliases: ["iran", "irán", "iranian", "tehran"] },
-            { country: "Turquía", countryEn: "Turkey", isoNumeric: "792", flag: "🇹🇷", coords: [35.2433, 38.9637], aliases: ["turkey", "turquia", "turquía", "turkish", "ankara"] }
+            { country: "Turquía", countryEn: "Turkey", isoNumeric: "792", flag: "🇹🇷", coords: [35.2433, 38.9637], aliases: ["turkey", "turquia", "turquía", "turkish", "ankara", "usom"] },
+            { country: "Perú", countryEn: "Peru", isoNumeric: "604", flag: "🇵🇪", coords: [-75.0152, -9.1900], aliases: ["peru", "perú", "peruvian", "lima", "csirt peru"] },
+            { country: "Costa Rica", countryEn: "Costa Rica", isoNumeric: "188", flag: "🇨🇷", coords: [-83.7534, 9.7489], aliases: ["costa rica", "san jose", "csirt-cr"] },
+            { country: "Panamá", countryEn: "Panama", isoNumeric: "591", flag: "🇵🇦", coords: [-80.7821, 8.5380], aliases: ["panama", "panamá", "csirt panama"] },
+            { country: "Suiza", countryEn: "Switzerland", isoNumeric: "756", flag: "🇨🇭", coords: [8.2275, 46.8182], aliases: ["switzerland", "suiza", "swiss", "zurich", "ncsc-ch"] },
+            { country: "Noruega", countryEn: "Norway", isoNumeric: "578", flag: "🇳🇴", coords: [8.4689, 60.4720], aliases: ["norway", "noruega", "norwegian", "oslo", "nsm"] },
+            { country: "Arabia Saudita", countryEn: "Saudi Arabia", isoNumeric: "682", flag: "🇸🇦", coords: [45.0792, 23.8859], aliases: ["saudi arabia", "arabia saudita", "riyadh", "nca"] },
+            { country: "Indonesia", countryEn: "Indonesia", isoNumeric: "360", flag: "🇮🇩", coords: [113.9213, -0.7893], aliases: ["indonesia", "indonesian", "jakarta", "bssn"] },
+            { country: "Vietnam", countryEn: "Vietnam", isoNumeric: "704", flag: "🇻🇳", coords: [108.2772, 14.0583], aliases: ["vietnam", "vietnamese", "hanoi", "vncert"] },
+            { country: "Filipinas", countryEn: "Philippines", isoNumeric: "608", flag: "🇵🇭", coords: [121.7740, 12.8797], aliases: ["philippines", "filipinas", "manila", "cert-ph"] },
+            { country: "Nueva Zelanda", countryEn: "New Zealand", isoNumeric: "554", flag: "🇳🇿", coords: [174.8860, -40.9006], aliases: ["new zealand", "nueva zelanda", "wellington", "cert nz"] },
+            { country: "Egipto", countryEn: "Egypt", isoNumeric: "818", flag: "🇪🇬", coords: [30.8025, 26.8206], aliases: ["egypt", "egipto", "cairo", "eg-cert"] }
         ];
 
         /**
          * Base de datos ampliada de inteligencia de amenazas extraída de los principales
-         * portales de ciberseguridad con ventana de 12 días.
+         * portales de ciberseguridad con ventana histórica extendida de 30 días y 38 países.
          */
         let THREAT_DATABASE = [
             // ESTADOS UNIDOS (840)
@@ -619,7 +666,7 @@
                 source: "Mandiant Threat Intel",
                 sourceUrl: "https://cloud.google.com/security/resources/insights",
                 cve: "OAuth-Token-Abuse",
-                daysAgo: 8,
+                daysAgo: 18,
                 hoursOffset: 4,
                 ioc: "oauth-sync-connector[.]io"
             },
@@ -657,7 +704,7 @@
                 source: "CERT-EU / Heise Security",
                 sourceUrl: "https://www.securityweek.com",
                 cve: "CVE-2023-44487-Var",
-                daysAgo: 6,
+                daysAgo: 21,
                 hoursOffset: 2,
                 ioc: "AS20940-Mitigation-Feed"
             },
@@ -695,7 +742,7 @@
                 source: "Sophos X-Ops",
                 sourceUrl: "https://news.sophos.com",
                 cve: "Malvertising-Loader",
-                daysAgo: 9,
+                daysAgo: 24,
                 hoursOffset: 1,
                 ioc: "chrome_update_x64_2026.msi"
             },
@@ -733,7 +780,7 @@
                 source: "CERT.br / BleepingComputer",
                 sourceUrl: "https://www.bleepingcomputer.com",
                 cve: "CVE-2026-11409",
-                daysAgo: 5,
+                daysAgo: 15,
                 hoursOffset: 7,
                 ioc: "177.54.148.99 | note_recovery_br.txt"
             },
@@ -771,7 +818,7 @@
                 source: "Trend Micro Research",
                 sourceUrl: "https://www.trendmicro.com",
                 cve: "DLL-Sideloading-LNK",
-                daysAgo: 7,
+                daysAgo: 19,
                 hoursOffset: 3,
                 ioc: "103.124.72.14 | ANEL_loader.dll"
             },
@@ -809,7 +856,7 @@
                 source: "Recorded Future Insikt",
                 sourceUrl: "https://www.recordedfuture.com",
                 cve: "N/A (ISO-VBS-Chain)",
-                daysAgo: 10,
+                daysAgo: 26,
                 hoursOffset: 2,
                 ioc: "subpoena_kyiv_2026.iso"
             },
@@ -847,7 +894,7 @@
                 source: "CloudSEK & Dark Reading",
                 sourceUrl: "https://www.darkreading.com",
                 cve: "Unauthenticated-MongoDB",
-                daysAgo: 6,
+                daysAgo: 16,
                 hoursOffset: 5,
                 ioc: "db_fintech_prod_dump_2026"
             },
@@ -885,7 +932,7 @@
                 source: "ESET WeLiveSecurity",
                 sourceUrl: "https://www.welivesecurity.com",
                 cve: "N/A (Mekotio-Loader)",
-                daysAgo: 9,
+                daysAgo: 22,
                 hoursOffset: 3,
                 ioc: "buzon-tributario-aviso[.]mx"
             },
@@ -943,7 +990,7 @@
                 source: "CCN-CERT",
                 sourceUrl: "https://www.ccn-cert.cni.es",
                 cve: "CVE-2026-08712",
-                daysAgo: 11,
+                daysAgo: 25,
                 hoursOffset: 2,
                 ioc: "185.141.63.120 | PsExec-Lateral"
             },
@@ -983,7 +1030,7 @@
                 source: "CCCS Advisory",
                 sourceUrl: "https://www.securityweek.com",
                 cve: "CVE-2026-00981",
-                daysAgo: 5,
+                daysAgo: 14,
                 hoursOffset: 12,
                 ioc: "netfilter_nf_tables_patch"
             },
@@ -1003,7 +1050,7 @@
                 source: "ANSSI & Dark Reading",
                 sourceUrl: "https://www.darkreading.com",
                 cve: "HTTP/2 Rapid Reset",
-                daysAgo: 7,
+                daysAgo: 17,
                 hoursOffset: 14,
                 ioc: "103.45.78.211"
             },
@@ -1028,7 +1075,6 @@
                 ioc: "comprobante_pago_sv.zip"
             },
 
-            // NUEVOS PAÍSES AÑADIDOS AL MONITOREO GLOBAL
             // COLOMBIA (170)
             {
                 id: "CN-2026-025",
@@ -1064,7 +1110,7 @@
                 source: "CSIRT-AR & WeLiveSecurity",
                 sourceUrl: "https://www.welivesecurity.com",
                 cve: "Infostealer-Logs",
-                daysAgo: 6,
+                daysAgo: 13,
                 hoursOffset: 4,
                 ioc: "stealer_log_ar_2026.txt"
             },
@@ -1100,7 +1146,7 @@
                 severity: "critical",
                 vector: "Ransomware",
                 title: "ACN Italia advierte sobre explotación masiva de vulnerabilidad en dispositivos de respaldo empresarial",
-                summary: "Decenas de organizaciones italianas sufrieron cifrado de copias de seguridad tras no aplicar el parche de seguridad publicado hace 10 días.",
+                summary: "Decenas de organizaciones italianas sufrieron cifrado de copias de seguridad tras no aplicar el parche de seguridad publicado recientemente.",
                 source: "ACN Italia & SecurityWeek",
                 sourceUrl: "https://www.securityweek.com",
                 cve: "CVE-2026-15330",
@@ -1164,7 +1210,7 @@
                 source: "SABRIC & Dark Reading",
                 sourceUrl: "https://www.darkreading.com",
                 cve: "CVE-2025-49811",
-                daysAgo: 10,
+                daysAgo: 20,
                 hoursOffset: 5,
                 ioc: "102.130.112.45"
             },
@@ -1244,7 +1290,7 @@
                 source: "CERT-SE",
                 sourceUrl: "https://www.securityweek.com",
                 cve: "UDP-Amplification",
-                daysAgo: 11,
+                daysAgo: 23,
                 hoursOffset: 8,
                 ioc: "195.67.199.12"
             },
@@ -1267,10 +1313,251 @@
                 daysAgo: 12,
                 hoursOffset: 0,
                 ioc: "invoice-remittance-update[.]org"
+            },
+
+            // NUEVOS PAÍSES INCORPORADOS PARA COBERTURA GLOBAL AMPLIADA
+            // TURQUÍA (792)
+            {
+                id: "CN-2026-037",
+                country: "Turquía",
+                countryEn: "Turkey",
+                isoNumeric: "792",
+                flag: "🇹🇷",
+                coords: [35.2433, 38.9637],
+                severity: "high",
+                vector: "Ransomware",
+                title: "USOM advierte sobre oleada de ransomware Akira contra empresas de manufactura y telecomunicaciones",
+                summary: "Los atacantes comprometen dispositivos Cisco VPN sin autenticación multifactor habilitada para cifrar servidores virtuales.",
+                source: "USOM & BleepingComputer",
+                sourceUrl: "https://www.bleepingcomputer.com",
+                cve: "CVE-2024-20353-Var",
+                daysAgo: 6,
+                hoursOffset: 4,
+                ioc: "185.191.126.90 | akira_readme.txt"
+            },
+
+            // PERÚ (604)
+            {
+                id: "CN-2026-038",
+                country: "Perú",
+                countryEn: "Peru",
+                isoNumeric: "604",
+                flag: "🇵🇪",
+                coords: [-75.0152, -9.1900],
+                severity: "high",
+                vector: "Phishing / Malware",
+                title: "CSIRT Perú alerta sobre distribución de troyanos bancarios y stealers en entidades financieras",
+                summary: "Campaña de ingeniería social utiliza falsos comprobantes judiciales para ejecutar scripts PowerShell ofuscados.",
+                source: "CSIRT Perú & WeLiveSecurity",
+                sourceUrl: "https://www.welivesecurity.com",
+                cve: "N/A (PowerShell-Dropper)",
+                daysAgo: 9,
+                hoursOffset: 5,
+                ioc: "resolucion_judicial_pe.vbs"
+            },
+
+            // COSTA RICA (188)
+            {
+                id: "CN-2026-039",
+                country: "Costa Rica",
+                countryEn: "Costa Rica",
+                isoNumeric: "188",
+                flag: "🇨🇷",
+                coords: [-83.7534, 9.7489],
+                severity: "high",
+                vector: "Ransomware",
+                title: "CSIRT-CR refuerza protocolos tras intentos de intrusión en portales de servicios públicos y salud",
+                summary: "Equipos de defensa bloquearon escaneos automatizados sobre servidores web desactualizados tras alertas tempranas de inteligencia.",
+                source: "CSIRT-CR & Recorded Future",
+                sourceUrl: "https://www.recordedfuture.com",
+                cve: "CVE-2026-18440",
+                daysAgo: 14,
+                hoursOffset: 3,
+                ioc: "45.142.212.61"
+            },
+
+            // PANAMÁ (591)
+            {
+                id: "CN-2026-040",
+                country: "Panamá",
+                countryEn: "Panama",
+                isoNumeric: "591",
+                flag: "🇵🇦",
+                coords: [-80.7821, 8.5380],
+                severity: "medium",
+                vector: "Data Breach",
+                title: "Alerta por exposición de bases de datos de operadores logísticos y comercio marítimo en el Canal",
+                summary: "Se reportó la publicación de manifiestos de carga y credenciales de acceso remoto en foros subterráneos.",
+                source: "CSIRT Panamá & Dark Reading",
+                sourceUrl: "https://www.darkreading.com",
+                cve: "Exposed-RDP-Port",
+                daysAgo: 27,
+                hoursOffset: 6,
+                ioc: "cargo_manifest_pa_2026.csv"
+            },
+
+            // SUIZA (756)
+            {
+                id: "CN-2026-041",
+                country: "Suiza",
+                countryEn: "Switzerland",
+                isoNumeric: "756",
+                flag: "🇨🇭",
+                coords: [8.2275, 46.8182],
+                severity: "high",
+                vector: "Data Breach",
+                title: "NCSC-CH investiga filtración de datos tras ataque a proveedor de software bancario y gestión patrimonial",
+                summary: "La vulnerabilidad en transferencia gestionada de archivos permitió la exfiltración silenciosa de documentos confidenciales.",
+                source: "NCSC-CH & SecurityWeek",
+                sourceUrl: "https://www.securityweek.com",
+                cve: "CVE-2026-26119",
+                daysAgo: 11,
+                hoursOffset: 2,
+                ioc: "mft-transfer-node[.]ch"
+            },
+
+            // NORUEGA (578)
+            {
+                id: "CN-2026-042",
+                country: "Noruega",
+                countryEn: "Norway",
+                isoNumeric: "578",
+                flag: "🇳🇴",
+                coords: [8.4689, 60.4720],
+                severity: "critical",
+                vector: "Zero-Day",
+                title: "NSM alerta por explotación activa en plataformas colaborativas utilizadas por el sector energético",
+                summary: "Se detectó encadenamiento de fallos de deserialización que otorgan ejecución de código con privilegios de sistema.",
+                source: "NSM Noruega & THN",
+                sourceUrl: "https://thehackernews.com",
+                cve: "CVE-2026-29400",
+                daysAgo: 5,
+                hoursOffset: 8,
+                ioc: "82.118.21.44 | collab_rce.jar"
+            },
+
+            // ARABIA SAUDITA (682)
+            {
+                id: "CN-2026-043",
+                country: "Arabia Saudita",
+                countryEn: "Saudi Arabia",
+                isoNumeric: "682",
+                flag: "🇸🇦",
+                coords: [45.0792, 23.8859],
+                severity: "critical",
+                vector: "APT / Espionaje",
+                title: "NCA emite boletín crítico sobre implantes personalizados contra infraestructura petrolera y cloud",
+                summary: "Actores persistentes emplean túneles DNS cifrados para exfiltrar telemetría industrial sin activar alertas tradicionales.",
+                source: "NCA & Mandiant Threat Intel",
+                sourceUrl: "https://cloud.google.com/security/resources/insights",
+                cve: "DNS-Tunnel-C2",
+                daysAgo: 7,
+                hoursOffset: 1,
+                ioc: "ns2.telemetry-cloud-sync[.]net"
+            },
+
+            // INDONESIA (360)
+            {
+                id: "CN-2026-044",
+                country: "Indonesia",
+                countryEn: "Indonesia",
+                isoNumeric: "360",
+                flag: "🇮🇩",
+                coords: [113.9213, -0.7893],
+                severity: "high",
+                vector: "Ransomware",
+                title: "BSSN coordina recuperación tras ataque de ransomware BrainCipher contra centros de datos gubernamentales",
+                summary: "El incidente afectó servicios migratorios y portales administrativos durante 48 horas hasta restaurar nodos de respaldo.",
+                source: "BSSN & BleepingComputer",
+                sourceUrl: "https://www.bleepingcomputer.com",
+                cve: "CVE-2026-19204",
+                daysAgo: 19,
+                hoursOffset: 4,
+                ioc: "braincipher_decryptor_note.txt"
+            },
+
+            // VIETNAM (704)
+            {
+                id: "CN-2026-045",
+                country: "Vietnam",
+                countryEn: "Vietnam",
+                isoNumeric: "704",
+                flag: "🇻🇳",
+                coords: [108.2772, 14.0583],
+                severity: "medium",
+                vector: "Phishing / Malware",
+                title: "VNCERT detecta distribución masiva de cargadores Python maliciosos en entornos corporativos",
+                summary: "Los paquetes comprometidos roban cookies de sesión de cuentas corporativas en la nube y tokens de desarrollo.",
+                source: "VNCERT & Talos Intelligence",
+                sourceUrl: "https://blog.talosintelligence.com",
+                cve: "PyPI-SupplyChain-2026",
+                daysAgo: 28,
+                hoursOffset: 3,
+                ioc: "py-cloud-helper-utils-1.9.tar.gz"
+            },
+
+            // FILIPINAS (608)
+            {
+                id: "CN-2026-046",
+                country: "Filipinas",
+                countryEn: "Philippines",
+                isoNumeric: "608",
+                flag: "🇵🇭",
+                coords: [121.7740, 12.8797],
+                severity: "medium",
+                vector: "Data Breach",
+                title: "CERT-PH investiga intrusión en bases de datos de telecomunicaciones y billeteras móviles",
+                summary: "Se ordenó el bloqueo de endpoints API vulnerables y notificación preventiva a usuarios afectados.",
+                source: "CERT-PH & Dark Reading",
+                sourceUrl: "https://www.darkreading.com",
+                cve: "Broken-Object-Auth",
+                daysAgo: 25,
+                hoursOffset: 9,
+                ioc: "/api/v2/subscriber/profile"
+            },
+
+            // NUEVA ZELANDA (554)
+            {
+                id: "CN-2026-047",
+                country: "Nueva Zelanda",
+                countryEn: "New Zealand",
+                isoNumeric: "554",
+                flag: "🇳🇿",
+                coords: [174.8860, -40.9006],
+                severity: "low",
+                vector: "DDoS",
+                title: "CERT NZ reporta mitigación de ataques DDoS contra portales bancarios y de servicios públicos",
+                summary: "Los equipos de operaciones mantuvieron la disponibilidad mediante reglas de limitación geográfica.",
+                source: "CERT NZ & SecurityWeek",
+                sourceUrl: "https://www.securityweek.com",
+                cve: "SYN-Flood-Botnet",
+                daysAgo: 29,
+                hoursOffset: 2,
+                ioc: "103.214.68.19"
+            },
+
+            // EGIPTO (818)
+            {
+                id: "CN-2026-048",
+                country: "Egipto",
+                countryEn: "Egypt",
+                isoNumeric: "818",
+                flag: "🇪🇬",
+                coords: [30.8025, 26.8206],
+                severity: "high",
+                vector: "APT / Espionaje",
+                title: "EG-CERT alerta sobre campañas de ciberespionaje dirigidas al sector telecomunicaciones y energía",
+                summary: "Los atacantes despliegan backdoors ligeros escritos en Go tras explotar servidores web públicos.",
+                source: "EG-CERT & Kaspersky Securelist",
+                sourceUrl: "https://securelist.com",
+                cve: "CVE-2026-23115",
+                daysAgo: 16,
+                hoursOffset: 7,
+                ioc: "go_implant_beacon.elf"
             }
         ];
 
-        // Enriquecer dinámicamente las fechas de cada reporte dentro de la ventana de 12 días
+        // Enriquecer dinámicamente las fechas de cada reporte dentro de la ventana de 30 días
         function refreshThreatDates() {
             lastSyncTimestamp = new Date();
             THREAT_DATABASE.forEach(item => {
@@ -1279,17 +1566,210 @@
             const syncLabel = document.getElementById("syncBtnLabel");
             if (syncLabel) {
                 const timeStr = lastSyncTimestamp.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-                syncLabel.textContent = `Sincronizado ${timeStr} (12d)`;
+                syncLabel.textContent = `Sincronizado ${timeStr} (${HISTORY_WINDOW_DAYS}d)`;
             }
         }
         refreshThreatDates();
 
         /**
+         * Motor de Análisis de Tendencias & Correlación de Objetivos Comunes:
+         * Examina el conjunto activo de amenazas (ventana de 30 días o filtros actuales)
+         * para identificar sectores/objetivos comunes bajo ataque simultáneo en múltiples países,
+         * correlacionar vectores predominantes y permitir filtrar los incidentes vinculados.
+         */
+        const TARGET_SECTOR_TAXONOMY = [
+            {
+                id: "sector-salud",
+                name: "Salud & Hospitales",
+                icon: "fa-hospital",
+                colorClass: "text-red-400 border-red-500/40 bg-red-500/10",
+                keywords: ["hospital", "salud", "médic", "clínic", "health", "healthcare", "facturación"]
+            },
+            {
+                id: "sector-finanzas",
+                name: "Banca, Fintech & Pagos",
+                icon: "fa-building-columns",
+                colorClass: "text-orange-400 border-orange-500/40 bg-orange-500/10",
+                keywords: ["bancar", "financier", "fintech", "swift", "tarjeta", "pago", "bank", "cripto", "web3", "patrimonial"]
+            },
+            {
+                id: "sector-energia",
+                name: "Energía, Industria & OT",
+                icon: "fa-bolt",
+                colorClass: "text-amber-400 border-amber-500/40 bg-amber-500/10",
+                keywords: ["energ", "scada", "industrial", "petrol", "manufactur", "miner", "circuitos", "semiconductor", "hardware"]
+            },
+            {
+                id: "sector-telecom",
+                name: "Telecom & Logística",
+                icon: "fa-tower-broadcast",
+                colorClass: "text-sky-400 border-sky-500/40 bg-sky-500/10",
+                keywords: ["telecom", "logístic", "portuari", "marítim", "aeroport", "ferrovi", "transporte", "canal", "carga"]
+            },
+            {
+                id: "sector-gobierno",
+                name: "Gobierno & Servicios Públicos",
+                icon: "fa-landmark",
+                colorClass: "text-purple-400 border-purple-500/40 bg-purple-500/10",
+                keywords: ["gubernamental", "gobierno", "municipal", "ayuntamiento", "tributari", "sat", "agencia", "defensa", "judicial", "públicos"]
+            },
+            {
+                id: "sector-cloud",
+                name: "Cloud, SaaS & Cadena Software",
+                icon: "fa-cloud-arrow-up",
+                colorClass: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+                keywords: ["cloud", "saas", "oauth", "api", "vpn", "firewall", "código abierto", "respaldo", "zimbra", "exchange", "linux", "routers", "software"]
+            }
+        ];
+
+        function analyzeThreatTrends(threats) {
+            if (!threats || threats.length === 0) {
+                return {
+                    narrative: "No existen suficientes incidentes bajo los filtros actuales para establecer una correlación de tendencias.",
+                    clusters: []
+                };
+            }
+
+            // 1. Detectar clústeres por objetivo/sector común afectado en múltiples países
+            const clusters = TARGET_SECTOR_TAXONOMY.map(sector => {
+                const matched = threats.filter(item => {
+                    const blob = `${item.title} ${item.summary} ${item.vector} ${item.ioc}`.toLowerCase();
+                    return sector.keywords.some(kw => blob.includes(kw));
+                });
+
+                const countries = [...new Set(matched.map(m => m.country))];
+                const vectors = {};
+                matched.forEach(m => { vectors[m.vector] = (vectors[m.vector] || 0) + 1; });
+                const topVector = Object.entries(vectors).sort((a, b) => b[1] - a[1])[0]?.[0] || "Múltiple";
+                const criticalCount = matched.filter(m => m.severity === "critical" || m.severity === "high").length;
+
+                return {
+                    ...sector,
+                    count: matched.length,
+                    countries,
+                    topVector,
+                    criticalCount,
+                    sampleKeyword: sector.keywords[0]
+                };
+            })
+            .filter(c => c.count > 0)
+            .sort((a, b) => (b.count * 2 + b.countries.length) - (a.count * 2 + a.countries.length));
+
+            // 2. Calcular vector dominante y ventana temporal reciente (últimos 7d vs 8-30d)
+            const vectorTotals = {};
+            threats.forEach(t => { vectorTotals[t.vector] = (vectorTotals[t.vector] || 0) + 1; });
+            const sortedVectors = Object.entries(vectorTotals).sort((a, b) => b[1] - a[1]);
+            const dominantVector = sortedVectors[0];
+            const secondVector = sortedVectors[1];
+
+            const recent7d = threats.filter(t => t.daysAgo <= 7).length;
+            const older8to30d = threats.filter(t => t.daysAgo > 7).length;
+            const topCluster = clusters[0];
+            const secondCluster = clusters[1];
+
+            const narrative = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-orange-400 font-bold uppercase text-[11px] tracking-wider block mb-1">
+                            <i class="fa-solid fa-chart-line mr-1"></i> Síntesis de Correlación Global (${threats.length} incidentes en ${new Set(threats.map(t => t.country)).size} países)
+                        </span>
+                        <p>
+                            El vector predominante es <strong class="text-white">${dominantVector ? dominantVector[0] : 'N/A'}</strong> (${dominantVector ? dominantVector[1] : 0} casos)${secondVector ? `, seguido por <strong class="text-slate-200">${secondVector[0]}</strong> (${secondVector[1]} casos)` : ''}.
+                            ${topCluster ? `Se detecta una fuerte convergencia de ataques sobre objetivos de <strong class="text-sky-400">${topCluster.name}</strong> en <strong>${topCluster.countries.length} países</strong> (${topCluster.countries.slice(0, 4).join(', ')}${topCluster.countries.length > 4 ? '...' : ''})${secondCluster ? ` y en <strong class="text-orange-300">${secondCluster.name}</strong> (${secondCluster.count} reportes vinculados)` : ''}.` : ''}
+                        </p>
+                    </div>
+                    <div class="flex sm:flex-col items-end justify-between gap-1 flex-shrink-0 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 text-[11px] font-mono">
+                        <span class="text-red-400">Últimos 7d: <strong>${recent7d}</strong></span>
+                        <span class="text-slate-400">Días 8–30: <strong>${older8to30d}</strong></span>
+                    </div>
+                </div>
+            `;
+
+            return { narrative, clusters: clusters.slice(0, 4) };
+        }
+
+        function applyTrendClusterFilter(sectorId) {
+            const sector = TARGET_SECTOR_TAXONOMY.find(s => s.id === sectorId);
+            if (!sector) return;
+            const searchInput = document.getElementById("searchInput");
+            // Si ya estaba filtrado por este sector, limpiar búsqueda
+            if (searchInput.dataset.activeSector === sectorId) {
+                searchInput.value = "";
+                searchInput.dataset.activeSector = "";
+                currentFilters.search = "";
+            } else {
+                // Filtrar por el vector dominante de ese clúster o palabra clave representativa
+                const matchingThreats = THREAT_DATABASE.filter(item => {
+                    const blob = `${item.title} ${item.summary} ${item.vector} ${item.ioc}`.toLowerCase();
+                    return sector.keywords.some(kw => blob.includes(kw));
+                });
+                // Usar el término más común presente en esos reportes
+                const bestKw = sector.keywords.find(kw => matchingThreats.some(m => `${m.title} ${m.summary}`.toLowerCase().includes(kw))) || sector.keywords[0];
+                searchInput.value = bestKw;
+                searchInput.dataset.activeSector = sectorId;
+                currentFilters.search = bestKw.toLowerCase();
+            }
+            renderDashboard();
+        }
+
+        function renderTrendAnalysis(threats) {
+            const narrativeBox = document.getElementById("trendNarrativeBox");
+            const clustersGrid = document.getElementById("trendClustersGrid");
+            if (!narrativeBox || !clustersGrid) return;
+
+            const { narrative, clusters } = analyzeThreatTrends(threats);
+            narrativeBox.innerHTML = narrative;
+
+            if (clusters.length === 0) {
+                clustersGrid.innerHTML = "";
+                return;
+            }
+
+            const activeSectorId = document.getElementById("searchInput")?.dataset?.activeSector || "";
+
+            clustersGrid.innerHTML = clusters.map(cluster => {
+                const isActive = activeSectorId === cluster.id;
+                return `
+                <div onclick="applyTrendClusterFilter('${cluster.id}')"
+                    class="p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between ${isActive ? 'bg-slate-900 border-orange-400 shadow-lg shadow-orange-500/15' : 'bg-slate-950/80 border-slate-800 hover:border-sky-500/50 hover:bg-slate-900/70'}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center ${cluster.colorClass}">
+                                <i class="fa-solid ${cluster.icon}"></i>
+                            </span>
+                            <span class="text-xs font-mono font-bold text-white bg-slate-900 px-2 py-0.5 rounded-md border border-slate-800">
+                                ${cluster.count} casos
+                            </span>
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-bold text-white mb-1">${cluster.name}</h3>
+                        <p class="text-[11px] text-slate-400 leading-snug mb-2">
+                            Vector principal: <span class="text-sky-400 font-semibold">${cluster.topVector}</span> • Severidad alta/crítica: <span class="text-red-400 font-bold">${cluster.criticalCount}</span>
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+                        <span class="text-slate-400 truncate max-w-[72%]" title="${cluster.countries.join(', ')}">
+                            <i class="fa-solid fa-earth-americas text-slate-500 mr-1"></i>${cluster.countries.length} países: ${cluster.countries.slice(0, 2).join(', ')}${cluster.countries.length > 2 ? '...' : ''}
+                        </span>
+                        <span class="text-orange-400 font-semibold">${isActive ? 'Activo ×' : 'Filtrar →'}</span>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function runDeepTrendCorrelation() {
+            const icon = document.getElementById("deepTrendIcon");
+            if (icon) {
+                icon.classList.add("fa-spin");
+                setTimeout(() => icon.classList.remove("fa-spin"), 650);
+            }
+            renderTrendAnalysis(getFilteredThreats());
+        }
+
+        /**
          * Algoritmo de Búsqueda e Ingesta OSINT en Tiempo Real:
          * 1. Ejecuta búsqueda con Google Search Grounding vía Gemini API para extraer los ciberataques,
-         *    vulnerabilidades Zero-Day, campañas de ransomware y brechas de datos de los últimos 12 días.
-         * 2. Complementa en paralelo con consultas a feeds públicos reales (CISA KEV y BleepingComputer RSS->JSON)
-         *    en caso de fallback o enriquecimiento adicional.
+         *    vulnerabilidades Zero-Day, campañas de ransomware y brechas de datos de los últimos 30 días.
+         * 2. Complementa en paralelo con consultas a feeds públicos reales (The Hacker News, BleepingComputer, SecurityWeek, Dark Reading).
          * 3. Normaliza, geolocaliza, clasifica por severidad y fusiona sin duplicados en THREAT_DATABASE.
          */
         function resolveCountryMetadata(rawCountryText, fullContextText = "") {
@@ -1300,7 +1780,7 @@
                 }
             }
             // Distribución determinística entre centros globales si el reporte es de impacto mundial sin país único
-            const globalHubs = ["840", "276", "826", "392", "724", "076", "356", "036"];
+            const globalHubs = ["840", "276", "826", "392", "724", "076", "356", "036", "756", "702", "410", "124"];
             const hash = haystack.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
             const selectedIso = globalHubs[hash % globalHubs.length];
             return COUNTRY_GEO_INDEX.find(c => c.isoNumeric === selectedIso) || COUNTRY_GEO_INDEX[0];
@@ -1349,10 +1829,10 @@
             const apiKey = "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             const todayStr = new Date().toISOString().split("T")[0];
-            const twelveDaysAgoStr = new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString().split("T")[0];
+            const thirtyDaysAgoStr = new Date(Date.now() - HISTORY_WINDOW_DAYS * 24 * 3600 * 1000).toISOString().split("T")[0];
 
-            const systemPrompt = `Eres un motor analítico de Ciberinteligencia OSINT (CyberNews ITCPO). Busca en la web noticias reales y verificables de ciberataques, ransomware, vulnerabilidades Zero-Day, campañas APT y brechas de datos ocurridas entre ${twelveDaysAgoStr} y ${todayStr} (últimos 12 días). Devuelve ÚNICAMENTE un arreglo JSON válido (sin bloques markdown ni texto extra) con 12 a 16 incidentes reales de distintos países del mundo. Cada objeto debe tener exactamente estas claves:
-- "country": nombre del país afectado en español (ej. "Estados Unidos", "Alemania", "México", "Japón", "España", "Brasil", "Reino Unido", "Colombia", "Italia", "India", "Corea del Sur", "Australia", "Ucrania", "Canadá", "Francia", "Chile", "Taiwán", "Singapur", "Países Bajos")
+            const systemPrompt = `Eres un motor analítico de Ciberinteligencia OSINT (CyberNews ITCPO). Busca en la web noticias reales y verificables de ciberataques, ransomware, vulnerabilidades Zero-Day, campañas APT y brechas de datos ocurridas entre ${thirtyDaysAgoStr} y ${todayStr} (últimos ${HISTORY_WINDOW_DAYS} días). Devuelve ÚNICAMENTE un arreglo JSON válido (sin bloques markdown ni texto extra) con 20 a 26 incidentes reales de distintos países del mundo (América, Europa, Asia, Medio Oriente, África y Oceanía). Cada objeto debe tener exactamente estas claves:
+- "country": nombre del país afectado en español (ej. "Estados Unidos", "Alemania", "México", "Japón", "España", "Brasil", "Reino Unido", "Colombia", "Italia", "India", "Corea del Sur", "Australia", "Ucrania", "Canadá", "Francia", "Chile", "Taiwán", "Singapur", "Países Bajos", "Suiza", "Noruega", "Arabia Saudita", "Turquía", "Perú", "Indonesia")
 - "severity": uno de "critical", "high", "medium", "low"
 - "vector": uno de "Ransomware", "Zero-Day", "Data Breach", "APT / Espionaje", "DDoS", "Phishing / Malware"
 - "title": titular técnico conciso en español basado en la noticia real
@@ -1360,10 +1840,10 @@
 - "source": portal o CERT que reportó la noticia (ej. "BleepingComputer", "The Hacker News", "CISA", "SecurityWeek", "Dark Reading", "Krebs on Security")
 - "sourceUrl": URL real de la noticia o portal fuente
 - "cve": identificador CVE real si aplica o técnica (ej. "CVE-2026-XXXX" o "N/A")
-- "daysAgo": número entero entre 0 y 12 indicando hace cuántos días se reportó
+- "daysAgo": número entero entre 0 y ${HISTORY_WINDOW_DAYS} indicando hace cuántos días se reportó
 - "ioc": indicador técnico o dominio/componente afectado`;
 
-            const userQuery = `Busca en Google los últimos ciberataques, alertas de CISA, campañas de ransomware, brechas de datos y vulnerabilidades Zero-Day reportados en los últimos 12 días (${twelveDaysAgoStr} a ${todayStr}) en América, Europa, Asia y Latinoamérica.`;
+            const userQuery = `Busca en Google los últimos ciberataques, alertas de CISA, campañas de ransomware, brechas de datos y vulnerabilidades Zero-Day reportados en los últimos ${HISTORY_WINDOW_DAYS} días (${thirtyDaysAgoStr} a ${todayStr}) en América, Europa, Asia, Medio Oriente y Latinoamérica.`;
 
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
@@ -1401,7 +1881,7 @@
                 const validVectors = ["Ransomware", "Zero-Day", "Data Breach", "APT / Espionaje", "DDoS", "Phishing / Malware"];
                 const vector = validVectors.includes(item.vector) ? item.vector : inferVectorType(`${item.title} ${item.summary}`);
                 const severity = inferSeverityLevel(`${item.title} ${item.summary}`, item.severity);
-                const daysAgo = Math.min(12, Math.max(0, parseInt(item.daysAgo, 10) || (idx % 12)));
+                const daysAgo = Math.min(HISTORY_WINDOW_DAYS, Math.max(0, parseInt(item.daysAgo, 10) || (idx % HISTORY_WINDOW_DAYS)));
                 const fallbackSource = groundingUrls[idx % groundingUrls.length];
 
                 return {
@@ -1426,10 +1906,12 @@
         }
 
         async function searchViaPublicFeedsFallback() {
-            // Consulta paralela a feeds abiertos RSS->JSON (The Hacker News & BleepingComputer) como respaldo sin API key
+            // Consulta paralela a múltiples feeds abiertos RSS->JSON como respaldo amplio de 30 días
             const feeds = [
                 { name: "The Hacker News", rss: "https://feeds.feedburner.com/TheHackersNews", url: "https://thehackernews.com" },
-                { name: "BleepingComputer", rss: "https://www.bleepingcomputer.com/feed/", url: "https://www.bleepingcomputer.com" }
+                { name: "BleepingComputer", rss: "https://www.bleepingcomputer.com/feed/", url: "https://www.bleepingcomputer.com" },
+                { name: "SecurityWeek", rss: "https://feeds.feedburner.com/securityweek", url: "https://www.securityweek.com" },
+                { name: "Dark Reading", rss: "https://www.darkreading.com/rss.xml", url: "https://www.darkreading.com" }
             ];
 
             const results = [];
@@ -1441,10 +1923,10 @@
                     const data = await res.json();
                     if (data.status !== "ok" || !Array.isArray(data.items)) continue;
 
-                    data.items.slice(0, 8).forEach((entry, idx) => {
+                    data.items.slice(0, 12).forEach((entry, idx) => {
                         const pubDate = entry.pubDate ? new Date(entry.pubDate.replace(" ", "T") + "Z") : new Date();
                         const diffDays = Math.floor((Date.now() - pubDate.getTime()) / (1000 * 3600 * 24));
-                        if (diffDays > 12) return; // Mantener estrictamente ventana de 12 días
+                        if (diffDays > HISTORY_WINDOW_DAYS) return; // Mantener ventana histórica de 30 días
 
                         const cleanDesc = (entry.description || "").replace(/<[^>]*>?/gm, "").trim().slice(0, 220) + "...";
                         const combined = `${entry.title} ${cleanDesc}`;
@@ -1465,7 +1947,7 @@
                             source: feed.name,
                             sourceUrl: entry.link || feed.url,
                             cve: cveMatch ? cveMatch[0].toUpperCase() : "OSINT-Advisory",
-                            daysAgo: Math.max(0, Math.min(12, diffDays)),
+                            daysAgo: Math.max(0, Math.min(HISTORY_WINDOW_DAYS, diffDays)),
                             hoursOffset: Math.max(1, Math.floor((Date.now() - pubDate.getTime()) / (1000 * 3600)) % 24),
                             ioc: entry.link ? new URL(entry.link).hostname : feed.name
                         });
@@ -1487,25 +1969,26 @@
 
             icon.classList.add("fa-spin");
             btn.disabled = true;
-            syncLabel.textContent = "Buscando en la web...";
+            syncLabel.textContent = "Buscando en la web (30d)...";
 
             try {
-                // 1. Intentar búsqueda inteligente con Google Search Grounding
+                // 1. Intentar búsqueda inteligente con Google Search Grounding (ventana 30 días)
                 let fetchedThreats = await searchViaGeminiGrounding();
 
-                // 2. Si no hubo resultados o hubo restricción de red, usar feeds RSS abiertos en tiempo real
-                if (!fetchedThreats || fetchedThreats.length === 0) {
-                    syncLabel.textContent = "Consultando feeds RSS...";
-                    fetchedThreats = await searchViaPublicFeedsFallback();
+                // 2. Complementar o respaldar con feeds RSS abiertos en tiempo real
+                if (!fetchedThreats || fetchedThreats.length < 8) {
+                    syncLabel.textContent = "Consultando feeds OSINT...";
+                    const rssFallback = await searchViaPublicFeedsFallback();
+                    fetchedThreats = [...(fetchedThreats || []), ...rssFallback];
                 }
 
                 if (fetchedThreats && fetchedThreats.length > 0) {
-                    // Fusionar nuevos hallazgos con la base existente evitando títulos duplicados y manteniendo <= 12 días
+                    // Fusionar nuevos hallazgos con la base existente evitando títulos duplicados y manteniendo <= 30 días
                     const existingTitles = new Set(THREAT_DATABASE.map(t => t.title.toLowerCase().slice(0, 45)));
                     const uniqueNew = fetchedThreats.filter(item => !existingTitles.has(item.title.toLowerCase().slice(0, 45)));
 
                     if (uniqueNew.length > 0) {
-                        THREAT_DATABASE = [...uniqueNew, ...THREAT_DATABASE].slice(0, 60);
+                        THREAT_DATABASE = [...uniqueNew, ...THREAT_DATABASE].slice(0, 120);
                     }
                 }
 
@@ -1669,7 +2152,9 @@
         function resetFilters() {
             currentFilters = { search: "", severity: "all", type: "all", country: "all" };
             expandedCountryKey = null;
-            document.getElementById("searchInput").value = "";
+            const searchInput = document.getElementById("searchInput");
+            searchInput.value = "";
+            searchInput.dataset.activeSector = "";
             document.getElementById("severityFilter").value = "all";
             document.getElementById("typeFilter").value = "all";
             document.getElementById("countryFilter").value = "all";
@@ -1733,6 +2218,7 @@
             const grouped = groupThreatsByCountry(filtered);
 
             updateKPIs(filtered, grouped);
+            renderTrendAnalysis(filtered);
             renderCountryGroups(grouped);
             renderNewsFeed(filtered);
             updateMapVisualization(grouped);
